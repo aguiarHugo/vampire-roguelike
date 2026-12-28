@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://b7m6yeaq2adls"]
+
+[ext_resource type="Script" uid="uid://b21w5c7tgjrxv" path="res://scripts/arena.gd" id="1_wl4x5"]
+[ext_resource type="PackedScene" uid="uid://bqci0f2g1iqod" path="res://scenes/player.tscn" id="2_xdvfk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ug7gw"]
+size = Vector2(1088, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e05a3"]
+size = Vector2(1088, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wl4x5"]
+size = Vector2(32, 568)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_olpmc"]
+size = Vector2(32, 568)
+
+[node name="Arena" type="Node2D" unique_id=278346610]
+script = ExtResource("1_wl4x5")
+
+[node name="WallsRect" type="ColorRect" parent="." unique_id=1775019722]
+offset_left = 32.0
+offset_top = 48.0
+offset_right = 1120.0
+offset_bottom = 616.0
+color = Color(0.41015625, 0.41015625, 0.41015625, 1)
+
+[node name="FloorRect" type="ColorRect" parent="." unique_id=1223594061]
+offset_left = 64.0
+offset_top = 80.0
+offset_right = 1088.0
+offset_bottom = 584.0
+color = Color(0.24609375, 0.164511, 0.044944543, 1)
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1595034332]
+collision_mask = 0
+
+[node name="WallTop" type="CollisionShape2D" parent="Walls" unique_id=1814886511]
+position = Vector2(576, 64)
+shape = SubResource("RectangleShape2D_ug7gw")
+
+[node name="WallBottom" type="CollisionShape2D" parent="Walls" unique_id=1842884379]
+position = Vector2(576, 600)
+shape = SubResource("RectangleShape2D_e05a3")
+
+[node name="WallLeft" type="CollisionShape2D" parent="Walls" unique_id=457166868]
+position = Vector2(48, 332)
+shape = SubResource("RectangleShape2D_wl4x5")
+
+[node name="WallRight" type="CollisionShape2D" parent="Walls" unique_id=1951962543]
+position = Vector2(1104, 332)
+shape = SubResource("RectangleShape2D_olpmc")
+
+[node name="Player" parent="." unique_id=1721746271 instance=ExtResource("2_xdvfk")]
+position = Vector2(300, 332)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=956864317]
+position = Vector2(576, 324)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=123667643]
+
+[node name="PlayerHealthLabel" type="Label" parent="HUD" unique_id=736104571]
+offset_left = 32.0
+offset_top = 10.0
+offset_right = 72.0
+offset_bottom = 33.0
+
+[node name="GameOverLabel" type="Label" parent="HUD" unique_id=758587741]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+text = "Você Morreu!
+
+Pressione R para reiniciar."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="HUD" unique_id=94196021]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+text = "Você Morreu!
+
+Pressione R para reiniciar."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FloorLabel" type="Label" parent="HUD" unique_id=56202712]
+offset_left = 200.0
+offset_top = 10.0
+offset_right = 240.0
+offset_bottom = 33.0
+
+[node name="Enemies" type="Node2D" parent="." unique_id=2081147065]

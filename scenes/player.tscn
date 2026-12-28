@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://bqci0f2g1iqod"]
+
+[ext_resource type="Script" uid="uid://c5o3c7licx4ed" path="res://scripts/player.gd" id="1_3vyb7"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_i8e10"]
+radius = 14.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sh265"]
+size = Vector2(64, 16)
+
+[node name="Player" type="CharacterBody2D" unique_id=1721746271]
+collision_layer = 2
+script = ExtResource("1_3vyb7")
+
+[node name="BodyRect" type="ColorRect" parent="." unique_id=1156271221]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+color = Color(0.120417595, 0, 1, 1)
+
+[node name="BodyShape" type="CollisionShape2D" parent="." unique_id=1770410097]
+position = Vector2(-1, 1)
+shape = SubResource("CircleShape2D_i8e10")
+
+[node name="SwordPivot" type="Node2D" parent="." unique_id=279134810]
+
+[node name="SwordHitbox" type="Area2D" parent="SwordPivot" unique_id=202053989]
+collision_layer = 0
+collision_mask = 4
+
+[node name="SwordRect" type="ColorRect" parent="SwordPivot/SwordHitbox" unique_id=259887036]
+offset_left = 16.0
+offset_top = -5.0
+offset_right = 80.0
+offset_bottom = 5.0
+offset_transform_position = Vector2(16, -5)
+color = Color(0.796875, 0.796875, 0.796875, 1)
+
+[node name="SwordShape" type="CollisionShape2D" parent="SwordPivot/SwordHitbox" unique_id=1429728279]
+position = Vector2(49, 0)
+shape = SubResource("RectangleShape2D_sh265")
