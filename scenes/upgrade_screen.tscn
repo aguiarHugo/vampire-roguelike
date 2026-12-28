@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://dc3elukitvfyt"]
+
+[ext_resource type="Script" uid="uid://cqagxpmhms7ld" path="res://scripts/upgrade_screen.gd" id="1_mh8j6"]
+
+[node name="UpgradeScreen" type="CanvasLayer" unique_id=77670974]
+layer = 2
+script = ExtResource("1_mh8j6")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1563940042]
+offset_right = 1152.0
+offset_bottom = 648.0
+
+[node name="TitleLabel" type="Label" parent="." unique_id=1997648729]
+offset_right = 1152.0
+offset_bottom = 60.0
+
+[node name="Card1" type="Button" parent="." unique_id=504034585]
+offset_left = 116.0
+offset_top = 200.0
+offset_right = 396.0
+offset_bottom = 520.0
+
+[node name="Card2" type="Button" parent="." unique_id=1793029325]
+offset_left = 436.0
+offset_top = 200.0
+offset_right = 716.0
+offset_bottom = 520.0
+
+[node name="Card3" type="Button" parent="." unique_id=938918005]
+offset_left = 756.0
+offset_top = 200.0
+offset_right = 1036.0
+offset_bottom = 520.0
