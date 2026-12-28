@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## Guerreiro: movimento em 8 direções e golpe de espadão em arco.
+## Guerreiro: movimento, golpe de espadão em arco e melhorias da partida.
 
 # Avisa a HUD sempre que a vida muda.
 signal health_changed(current: int, maximum: int)
@@ -20,10 +20,25 @@ signal died
 ## Tempo sem receber dano depois de ser atingido (segundos).
 @export var invulnerability_time: float = 0.8
 
+# --- Efeito de cada melhoria (por vez que é pega) ---
+const DAMAGE_BONUS: int = 1
+const MAX_HEALTH_BONUS: int = 2
+const MOVE_SPEED_BONUS: float = 0.15 # 15% da velocidade inicial
+const COOLDOWN_MULTIPLIER: float = 0.8 # 20% menos recarga
+const MIN_COOLDOWN: float = 0.2
+const SWING_ARC_BONUS: float = 30.0
+const MAX_SWING_ARC: float = 240.0
+const FLOOR_REGEN_BONUS: int = 1
+const KNOCKBACK_FIRST: float = 300.0
+const KNOCKBACK_EXTRA: float = 150.0
+
 # --- Estado atual ---
 var health: int = 0
 var is_dead: bool = false
+var floor_regen: int = 0 # vida recuperada ao limpar um andar
+var knockback_force: float = 0.0 # 0 = golpe sem empurrão
 
+var _base_move_speed: float = 0.0
 var _cooldown_left: float = 0.0
 var _invulnerability_left: float = 0.0
 var _is_swinging: bool = false
@@ -42,6 +57,7 @@ func _ready() -> void:
 	# Modo certo para jogos vistos de cima (sem noção de chão ou gravidade).
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	health = max_health
+	_base_move_speed = move_speed
 	# A espada começa guardada: invisível e sem detectar ninguém.
 	sword_pivot.visible = false
 	sword_hitbox.monitoring = false
@@ -113,6 +129,9 @@ func _on_sword_hitbox_body_entered(target: Node2D) -> void:
 	if target.has_method("take_damage"):
 		_hit_targets.append(target)
 		target.call("take_damage", attack_damage)
+		if knockback_force > 0.0 and target.has_method("apply_knockback"):
+			var direction: Vector2 = global_position.direction_to(target.global_position)
+			target.call("apply_knockback", direction * knockback_force)
 
 
 func take_damage(amount: int) -> void:
@@ -126,14 +145,48 @@ func take_damage(amount: int) -> void:
 		_invulnerability_left = invulnerability_time
 
 
-## Prepara o jogador para um novo andar: posição, vida e golpe zerados.
-func reset_for_floor(start_position: Vector2) -> void:
+func heal(amount: int) -> void:
+	if is_dead or amount <= 0:
+		return
+	health = mini(health + amount, max_health)
+	health_changed.emit(health, max_health)
+
+
+## Aplica uma melhoria. Os efeitos somam a cada vez que ela é pega.
+func apply_upgrade(upgrade_id: String) -> void:
+	match upgrade_id:
+		"damage":
+			attack_damage += DAMAGE_BONUS
+		"max_health":
+			max_health += MAX_HEALTH_BONUS
+			heal(MAX_HEALTH_BONUS)
+		"move_speed":
+			move_speed += _base_move_speed * MOVE_SPEED_BONUS
+		"attack_speed":
+			attack_cooldown = maxf(attack_cooldown * COOLDOWN_MULTIPLIER, MIN_COOLDOWN)
+		"swing_arc":
+			swing_arc_degrees = minf(swing_arc_degrees + SWING_ARC_BONUS, MAX_SWING_ARC)
+		"full_heal":
+			heal(max_health)
+		"floor_regen":
+			floor_regen += FLOOR_REGEN_BONUS
+		"knockback":
+			# A primeira ativa o empurrão; as seguintes aumentam a força.
+			knockback_force += KNOCKBACK_FIRST if knockback_force == 0.0 else KNOCKBACK_EXTRA
+		_:
+			push_warning("Melhoria desconhecida: %s" % upgrade_id)
+
+
+## Prepara o jogador para um novo andar: posição e golpe zerados.
+## A vida só é restaurada por completo se restore_health for verdadeiro.
+func reset_for_floor(start_position: Vector2, restore_health: bool) -> void:
 	global_position = start_position
 	velocity = Vector2.ZERO
 	_cooldown_left = 0.0
 	_invulnerability_left = 0.0
 	_end_swing()
-	health = max_health
+	if restore_health:
+		health = max_health
 	health_changed.emit(health, max_health)
 
 

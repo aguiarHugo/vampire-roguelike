@@ -1,5 +1,5 @@
 extends Node2D
-## Sala-arena: controla o ciclo de andares, os servos, a HUD e o reinício.
+## Sala-arena: controla andares, servos, melhorias, HUD e reinício.
 
 # Cena usada para criar cada servo.
 const SERVANT_SCENE: PackedScene = preload("res://scenes/vampire_servant.tscn")
@@ -15,12 +15,15 @@ const MAX_SPAWN_ATTEMPTS: int = 50
 @export var first_floor_servants: int = 2
 ## Distância mínima entre o jogador e um servo que acaba de nascer.
 @export var min_spawn_distance: float = 220.0
-## Espera entre limpar um andar e começar o próximo (segundos).
+## Espera entre limpar um andar e abrir a tela de melhorias (segundos).
 @export var next_floor_delay: float = 1.0
+## Se ligado, a vida volta ao máximo a cada andar (como era na Etapa 2).
+@export var full_heal_each_floor: bool = false
 
 var current_floor: int = 0
 
 var _servants_alive: int = 0
+var _upgrade_counts: Dictionary = {} # id da melhoria -> vezes que foi pega
 
 @onready var player: Player = $Player
 @onready var enemies: Node2D = $Enemies
@@ -28,12 +31,16 @@ var _servants_alive: int = 0
 @onready var floor_label: Label = $HUD/FloorLabel
 @onready var message_label: Label = $HUD/MessageLabel
 @onready var game_over_label: Label = $HUD/GameOverLabel
+@onready var upgrades_label: Label = $HUD/UpgradesLabel
+@onready var upgrade_screen: UpgradeScreen = $UpgradeScreen
 
 
 func _ready() -> void:
 	game_over_label.visible = false
 	player.health_changed.connect(_on_player_health_changed)
 	player.died.connect(_on_player_died)
+	upgrade_screen.upgrade_chosen.connect(_on_upgrade_chosen)
+	_update_upgrades_label()
 	_start_floor(1)
 
 
@@ -47,8 +54,8 @@ func _start_floor(floor_number: int) -> void:
 	current_floor = floor_number
 	floor_label.text = "Andar %d" % current_floor
 	message_label.visible = false
-	# Volta ao centro com a vida cheia (a HUD se atualiza pelo sinal).
-	player.reset_for_floor(ROOM_CENTER)
+	# Volta ao centro (a HUD se atualiza pelo sinal).
+	player.reset_for_floor(ROOM_CENTER, full_heal_each_floor)
 	# Andar 1 = 2 servos, andar 2 = 3, andar 3 = 4...
 	_spawn_servants(first_floor_servants + current_floor - 1)
 
@@ -87,10 +94,34 @@ func _on_servant_died() -> void:
 
 
 func _finish_floor() -> void:
+	# Regeneração entre andares (0 se a melhoria não foi pega).
+	player.heal(player.floor_regen)
 	message_label.text = "Andar limpo!"
 	message_label.visible = true
 	await get_tree().create_timer(next_floor_delay).timeout
+	message_label.visible = false
+	# Pausa o jogo até o jogador escolher uma carta.
+	get_tree().paused = true
+	upgrade_screen.open(_upgrade_counts)
+
+
+func _on_upgrade_chosen(upgrade: Dictionary) -> void:
+	var id: String = upgrade["id"]
+	_upgrade_counts[id] = _upgrade_counts.get(id, 0) + 1
+	player.apply_upgrade(id)
+	_update_upgrades_label()
+	get_tree().paused = false
 	_start_floor(current_floor + 1)
+
+
+func _update_upgrades_label() -> void:
+	# Fica vazio até a primeira melhoria.
+	var lines: PackedStringArray = []
+	for upgrade: Dictionary in UpgradeScreen.UPGRADES:
+		var count: int = _upgrade_counts.get(upgrade["id"], 0)
+		if count > 0:
+			lines.append("%s x%d" % [upgrade["name"], count])
+	upgrades_label.text = "\n".join(lines)
 
 
 func _on_player_health_changed(current: int, maximum: int) -> void:
