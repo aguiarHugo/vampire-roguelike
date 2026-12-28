@@ -10,7 +10,7 @@ Clear each arena floor of vampire servants, climb to harder floors, and when you
 
 - ✅ Stage 1 — movement and basic combat (Warrior vs. vampire servant)
 - ✅ Stage 2 — room cycle: multiple servants per floor, floor counter, rising difficulty
-- ⏳ Stage 3 — choose 1 of 3 upgrades after clearing a floor
+- ✅ Stage 3 — choose 1 of 3 upgrades after clearing a floor
 - ⏳ Stage 4 — death, permanent currency and unlocks
 - ⏳ Stage 5 — pixel art, menus and class selection
 - ⏳ Stage 6 — export and publish on itch.io
@@ -43,7 +43,7 @@ Limpe cada andar de servos vampiros, suba para andares mais difíceis e, ao morr
 
 - ✅ Etapa 1 — movimento e combate básico (Guerreiro contra servo vampiro)
 - ✅ Etapa 2 — ciclo de salas: vários servos por andar, contador de andar, dificuldade crescente
-- ⏳ Etapa 3 — escolher 1 de 3 melhorias ao limpar o andar
+- ✅ Etapa 3 — escolher 1 de 3 melhorias ao limpar o andar
 - ⏳ Etapa 4 — morte, moeda permanente e desbloqueios
 - ⏳ Etapa 5 — pixel art, menus e seleção de classe
 - ⏳ Etapa 6 — exportar e publicar no itch.io
